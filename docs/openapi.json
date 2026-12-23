@@ -1,0 +1,1170 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GateFlow",
+    "version": "1.0.0",
+    "description": "Local operations API. Sign in and paste accessToken into Authorize. Refresh uses the HttpOnly cookie automatically. Mutations affect the running demo. Never paste production credentials."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "access": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "refresh": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "gf_refresh"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Diagnostics"],
+        "summary": "Process availability",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": ["Diagnostics"],
+        "summary": "Process availability",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/api/v1/users": {
+      "get": {
+        "tags": ["Demo services"],
+        "summary": "Read users demo",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Demo services"],
+        "summary": "Echo a body through users",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": ["Demo services"],
+        "summary": "Read products demo",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Demo services"],
+        "summary": "Echo a body through products",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/api/v1/orders": {
+      "get": {
+        "tags": ["Demo services"],
+        "summary": "Read orders demo",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Demo services"],
+        "summary": "Echo a body through orders",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/api/v1/products/catalog": {
+      "get": {
+        "tags": ["Demo services"],
+        "summary": "Public catalog eligible for caching",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/api/v1/{alias}": {
+      "get": {
+        "tags": ["Managed services"],
+        "summary": "Call a registered GET alias using one credential",
+        "security": [
+          {
+            "access": []
+          },
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "alias",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]{1,64}$"
+            },
+            "example": "team-orders"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/auth/register": {
+      "post": {
+        "tags": ["Sessions"],
+        "summary": "Register a developer",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/auth/login": {
+      "post": {
+        "tags": ["Sessions"],
+        "summary": "Sign in and set refresh cookie",
+        "security": [],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["accessToken"],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/auth/refresh": {
+      "post": {
+        "tags": ["Sessions"],
+        "summary": "Rotate refresh cookie and access token",
+        "security": [
+          {
+            "refresh": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["accessToken"],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/auth/logout": {
+      "post": {
+        "tags": ["Sessions"],
+        "summary": "Revoke the session family",
+        "security": [
+          {
+            "refresh": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Completed"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/me": {
+      "get": {
+        "tags": ["Sessions"],
+        "summary": "Current membership",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/routes": {
+      "get": {
+        "tags": ["Routes"],
+        "summary": "List managed routes",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Register a protected route",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prefix", "method", "service"],
+                "properties": {
+                  "prefix": {
+                    "type": "string",
+                    "example": "/api/v1/team-orders"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]
+                  },
+                  "service": {
+                    "type": "string",
+                    "enum": ["products", "users", "orders"]
+                  },
+                  "auth": {
+                    "type": "string",
+                    "enum": ["key", "jwt", "either"]
+                  },
+                  "timeout": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 60000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/routes/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Change authentication, timeout or enabled state",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "auth": {
+                    "type": "string",
+                    "enum": ["key", "jwt", "either"]
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "timeout": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 60000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Completed"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/keys": {
+      "get": {
+        "tags": ["API keys"],
+        "summary": "List visible key metadata",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      },
+      "post": {
+        "tags": ["API keys"],
+        "summary": "Create a key and display once",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["routes"],
+                "properties": {
+                  "routes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "key"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/keys/{id}/rotate": {
+      "post": {
+        "tags": ["API keys"],
+        "summary": "Rotate a key and preserve expiry",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "key"],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/keys/{id}": {
+      "delete": {
+        "tags": ["API keys"],
+        "summary": "Revoke a key",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Completed"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/snapshot": {
+      "get": {
+        "tags": ["Operations"],
+        "summary": "Recent primary activity and effective settings",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/events": {
+      "get": {
+        "tags": ["Operations"],
+        "summary": "Live refresh notifications (streaming client recommended)",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/history": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Read a page of 50 stored events",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["requests", "circuits"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/analytics": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Cluster aggregates and top 100 traffic groups",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "minutes",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/audit": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Audit trail in pages of 50",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    },
+    "/control/v1/settings": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Change one persistent setting or invalidate public cache",
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-GateFlow",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["1"],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["type", "service", "index"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["drain"]
+                      },
+                      "service": {
+                        "type": "string",
+                        "enum": ["products", "users", "orders"]
+                      },
+                      "index": {
+                        "type": "integer",
+                        "minimum": -1,
+                        "maximum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": ["type", "service", "algorithm", "weights"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["balance"]
+                      },
+                      "service": {
+                        "type": "string",
+                        "enum": ["products", "users", "orders"]
+                      },
+                      "algorithm": {
+                        "type": "string",
+                        "enum": [
+                          "weighted",
+                          "round_robin",
+                          "least_connections",
+                          "consistent_hash"
+                        ]
+                      },
+                      "weights": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 600000
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "scope",
+                      "algorithm",
+                      "quota",
+                      "windowMs",
+                      "capacity",
+                      "maxWaitMs"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["rate"]
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": [
+                          "global",
+                          "service",
+                          "ip",
+                          "endpoint",
+                          "organization",
+                          "user",
+                          "key"
+                        ]
+                      },
+                      "algorithm": {
+                        "type": "string",
+                        "enum": ["fixed", "sliding", "token", "leaky"]
+                      },
+                      "quota": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                      },
+                      "windowMs": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 86400000
+                      },
+                      "capacity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100000
+                      },
+                      "maxWaitMs": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": ["type", "seconds"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["cache"]
+                      },
+                      "seconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 86400
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": ["type"],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": ["invalidate"]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Completed"
+          },
+          "default": {
+            "description": "Check response status. 400 validation, 401 credentials, 403 permissions, 404 missing, 409 duplicate, 413 size, 429 quota, 502–504 upstream or dependency failure."
+          }
+        }
+      }
+    }
+  }
+}

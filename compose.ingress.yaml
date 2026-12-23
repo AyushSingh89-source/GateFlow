@@ -1,0 +1,13 @@
+services:
+  ingress:
+    build: ./infrastructure/ingress
+    ports: ["127.0.0.1:8082:80"]
+    volumes:
+      - ./docs/openapi.json:/usr/share/nginx/html/openapi.json:ro
+    depends_on:
+      gateway: { condition: service_healthy }
+      replica: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/openapi.json"]
+      interval: 5s
+      retries: 10

@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+apps/dashboard/dist/
+test-results/
+.env*

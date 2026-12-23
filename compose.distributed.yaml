@@ -1,0 +1,31 @@
+services:
+  gateway:
+    environment:
+      SECONDARY: "yes"
+    depends_on:
+      users-b: { condition: service_healthy }
+      products-b: { condition: service_healthy }
+      orders-b: { condition: service_healthy }
+  replica:
+    environment:
+      GATEWAY_ID: replica
+      SECONDARY: "yes"
+    depends_on:
+      users-b: { condition: service_healthy }
+      products-b: { condition: service_healthy }
+      orders-b: { condition: service_healthy }
+  users-b: &second
+    image: gateflow-local:dev
+    pull_policy: never
+    command: ["node", "services/demo.ts"]
+    environment: { SERVICE: users, PORT: 4001, INSTANCE: users-b }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$$PORT/health"]
+      interval: 3s
+      retries: 10
+  orders-b:
+    <<: *second
+    environment: { SERVICE: orders, PORT: 4002, INSTANCE: orders-b }
+  products-b:
+    <<: *second
+    environment: { SERVICE: products, PORT: 4003, INSTANCE: products-b }

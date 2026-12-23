@@ -1,0 +1,110 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: apps/dashboard/Dockerfile
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 10
+  migrate:
+    image: gateflow-local:dev
+    pull_policy: never
+    networks: [storage]
+    command: ["node", "scripts/database.ts", "--seed"]
+    environment:
+      DB_INIT: "yes"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD:?Run node scripts/init.mjs}
+    depends_on:
+      postgres: { condition: service_healthy }
+  gateway: &gateway
+    networks: [default, quotas, storage]
+    build: .
+    image: gateflow-local:dev
+    ports: ["127.0.0.1:8080:3000"]
+    environment: &gateway_env
+      RATE_FAILURE: ${RATE_FAILURE:-closed}
+      HISTORY_DAYS: ${HISTORY_DAYS:-7}
+      GATEWAY_ID: gateway
+      JWT_SECRET: ${JWT_SECRET:?Run node scripts/init.mjs}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      APP_PASSWORD: ${APP_PASSWORD}
+      POOLS: ${POOLS:-}
+      CACHE_ROUTES: ${CACHE_ROUTES:-}
+      RATE_POLICIES: ${RATE_POLICIES:-}
+      RATE_NAMESPACE: ${RATE_NAMESPACE:-gateway}
+      TIMEOUT_MS: ${TIMEOUT_MS:-5000}
+      RATE_ALGORITHM: ${RATE_ALGORITHM:-token}
+      RATE_QUOTA: ${RATE_QUOTA:-60}
+      RATE_WINDOW_MS: ${RATE_WINDOW_MS:-60000}
+      RATE_CAPACITY: ${RATE_CAPACITY:-60}
+      RATE_MAX_WAIT_MS: ${RATE_MAX_WAIT_MS:-2000}
+    depends_on:
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+      users: { condition: service_healthy }
+      products: { condition: service_healthy }
+      orders: { condition: service_healthy }
+    healthcheck: &probe
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${PORT:-3000}/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  replica:
+    <<: *gateway
+    environment:
+      <<: *gateway_env
+      GATEWAY_ID: replica
+    profiles: [distributed]
+    build: !reset null
+    pull_policy: never
+    ports: ["127.0.0.1:8081:3000"]
+  users: &demo
+    image: gateflow-local:dev
+    pull_policy: never
+    command: ["node", "services/demo.ts"]
+    environment: { SERVICE: users, PORT: 4001 }
+    healthcheck: *probe
+  orders:
+    <<: *demo
+    environment: { SERVICE: orders, PORT: 4002 }
+  products:
+    <<: *demo
+    environment: { SERVICE: products, PORT: 4003 }
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gateflow
+      POSTGRES_DB: gateflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env first}
+    ports: ["127.0.0.1:${PG_PORT:-55432}:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gateflow", "-d", "gateflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:${REDIS_PORT:-56379}:6379"]
+    volumes: ["redisdata:/data"]
+    networks: [quotas]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
+  redisdata:
+networks:
+  quotas:
+    driver: bridge
+  storage:
+    driver: bridge

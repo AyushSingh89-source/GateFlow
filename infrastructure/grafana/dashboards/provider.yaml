@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: GateFlow
+    type: file
+    options:
+      path: /var/lib/gateflow
